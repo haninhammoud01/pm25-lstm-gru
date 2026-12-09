@@ -1,3 +1,4 @@
+import sys
 import json
 import numpy as np
 import pandas as pd
@@ -9,13 +10,14 @@ SCEN = ["semua_data", "polusi_tinggi"]
 METRICS = ["MAE", "RMSE", "R2"]
 
 
-def load_runs(cell):
-    files = sorted(METRIC_DIR.glob(f"{cell}_direct_seed*.json"))
+def load_runs(cell, tag):
+    files = sorted(METRIC_DIR.glob(f"{cell}_{tag}_seed*.json"))
     return [json.load(open(f)) for f in files]
 
 
 def main():
-    runs = {c: load_runs(c) for c in ["lstm", "gru"]}
+    tag = sys.argv[1] if len(sys.argv) > 1 else "direct"
+    runs = {c: load_runs(c, tag) for c in ["lstm", "gru"]}
     base = json.load(open(METRIC_DIR / "baseline_naif.json"))
     rows = []
 
@@ -32,7 +34,7 @@ def main():
 
     table = pd.DataFrame(rows)
     print(table.to_string(index=False))
-    table.to_csv(METRIC_DIR / "ringkasan.csv", index=False)
+    table.to_csv(METRIC_DIR / f"ringkasan_{tag}.csv", index=False)
 
     # Berapa seed GRU lebih baik dari LSTM (seed yang sama)
     print("\nJumlah seed di mana GRU lebih baik dari LSTM:")

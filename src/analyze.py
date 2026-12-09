@@ -1,3 +1,4 @@
+import sys
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -11,6 +12,7 @@ METRIC_DIR = ROOT / "results" / "metrics"
 FIG_DIR = ROOT / "results" / "figures"
 SEEDS = [42, 43, 44, 45, 46]
 
+TAG = sys.argv[1] if len(sys.argv) > 1 else "direct"
 
 def rmse(a, b):
     return float(np.sqrt(np.mean((a - b) ** 2)))
@@ -43,7 +45,7 @@ def main():
     for cell in ["lstm", "gru"]:
         preds[cell.upper()] = []
         for s in SEEDS:
-            m = keras.models.load_model(MODEL_DIR / f"{cell}_direct_seed{s}.keras")
+            m = keras.models.load_model(MODEL_DIR / f"{cell}_{TAG}_seed{s}.keras")
             p = m.predict(data["X_test"], batch_size=1024, verbose=0).ravel()
             preds[cell.upper()].append(inverse_target(p, data))
     ens = {k: np.mean(v, axis=0) for k, v in preds.items()}
@@ -71,7 +73,7 @@ def main():
     tab = pd.DataFrame(rows)
     print("\n== RMSE per rentang PM2.5 aktual ==")
     print(tab.to_string(index=False))
-    tab.to_csv(METRIC_DIR / "rmse_per_rentang.csv", index=False)
+    tab.to_csv(METRIC_DIR / f"rmse_per_rentang_{TAG}.csv", index=False)
 
     # 3. Uji selisih GRU vs LSTM (ensemble rata-rata 5 seed)
     print("\n== Selisih RMSE GRU - LSTM (negatif = GRU lebih baik) ==")
@@ -86,7 +88,7 @@ def main():
     ax.set_ylabel("RMSE (µg/m³)")
     ax.set_title("RMSE per rentang PM2.5 aktual (rata-rata 5 seed)")
     plt.tight_layout()
-    plt.savefig(FIG_DIR / "rmse_per_rentang.png", dpi=150)
+    plt.savefig(FIG_DIR / f"rmse_per_rentang_{TAG}.png", dpi=150)
     plt.close()
 
     # 4b. Episode polusi tinggi (jendela 72 jam dengan rata-rata aktual tertinggi)
@@ -105,7 +107,7 @@ def main():
     plt.title("Episode polusi tinggi pada data uji")
     plt.legend(ncol=5, fontsize=8)
     plt.tight_layout()
-    plt.savefig(FIG_DIR / "episode_polusi_tinggi.png", dpi=150)
+    plt.savefig(FIG_DIR / f"episode_polusi_tinggi_{TAG}.png", dpi=150)
     plt.close()
     print("\nGrafik tersimpan di results/figures/")
 
