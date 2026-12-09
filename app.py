@@ -45,7 +45,8 @@ def server(input, output, session):
         s, e = input.rng()
         d = df[(df["station"] == input.station())
                & (df["datetime"].dt.date >= s) & (df["datetime"].dt.date <= e)]
-        return d.sort_values("datetime")
+        d = d.sort_values("datetime").set_index("datetime").asfreq("h").reset_index()
+        return d
 
     @render.plot
     def plot():
