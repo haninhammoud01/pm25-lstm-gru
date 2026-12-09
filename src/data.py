@@ -40,14 +40,14 @@ def split_station(g):
     return g.iloc[:n_tr], g.iloc[n_tr:n_tr + n_va], g.iloc[n_tr + n_va:]
 
 
-def make_windows(feat, y, miss, L=LOOKBACK, H=HORIZON):
-    """Window dibentuk di dalam satu segmen (satu stasiun, satu split)."""
+def make_windows(feat, y, miss, meta, L=LOOKBACK, H=HORIZON):
     n = len(feat) - L - H + 1
     X = sliding_window_view(feat, (L, feat.shape[1]))[:n, 0]
     yy = y[L - 1 + H:]
     mm = miss[L - 1 + H:]
-    keep = ~mm                      # buang window yang targetnya NA asli
-    return X[keep], yy[keep]
+    mt = meta.iloc[L - 1 + H:]
+    keep = ~mm
+    return X[keep], yy[keep], mt[keep]
 
 
 def prepare_data():
@@ -76,15 +76,19 @@ def prepare_data():
     out = {"scaler": scaler, "target_idx": t_idx, "threshold": threshold,
            "n_features": len(NUM_FEATURES) + len(onehot_cols)}
     for name, seg_list in segs.items():
-        Xs, ys = [], []
+        Xs, ys, ms = [], [], []
         for seg in seg_list:
             num = scaler.transform(seg[NUM_FEATURES]).astype(np.float32)
             feat = np.hstack([num, seg[onehot_cols].values.astype(np.float32)])
-            X, y = make_windows(feat, num[:, t_idx], seg["target_missing"].values)
+            X, y, m = make_windows(feat, num[:, t_idx],
+                                   seg["target_missing"].values,
+                                   seg[["station", "datetime"]])
             Xs.append(X)
             ys.append(y)
+            ms.append(m)
         out[f"X_{name}"] = np.concatenate(Xs)
         out[f"y_{name}"] = np.concatenate(ys)
+        out[f"meta_{name}"] = pd.concat(ms, ignore_index=True)
     return out
 
 
