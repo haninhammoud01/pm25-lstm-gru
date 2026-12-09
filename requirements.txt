@@ -5,3 +5,5 @@ matplotlib
 tensorflow
 jupyter
 ipykernel
+shiny==1.9.0
+shinychat==0.7.2
