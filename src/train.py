@@ -11,8 +11,8 @@ from .data import prepare_data, inverse_target
 from .models import build_model
 from .evaluate import evaluate_both
 
-SEEDS = [42]
-MODES = ["residual"]   # nanti: ["direct", "residual"]
+SEEDS = [42, 43, 44, 45, 46]
+MODES = ["direct"]
 
 MODEL_DIR = ROOT / "results" / "models"
 METRIC_DIR = ROOT / "results" / "metrics"
