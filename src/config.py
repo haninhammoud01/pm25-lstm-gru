@@ -1,7 +1,10 @@
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
+DATASET = os.environ.get("DATASET", "beijing")
+RESULTS = ROOT / "results" if DATASET == "beijing" else ROOT / "results" / DATASET
 
 SEED = 42
 LOOKBACK = 24

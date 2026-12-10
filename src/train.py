@@ -6,7 +6,7 @@ import numpy as np
 import tensorflow as tf
 from tensorflow import keras
 
-from .config import ROOT, BATCH_SIZE, EPOCHS
+from .config import RESULTS, ROOT, BATCH_SIZE, EPOCHS
 from .data import prepare_data, inverse_target
 from .models import build_model
 from .evaluate import evaluate_both
@@ -14,8 +14,8 @@ from .evaluate import evaluate_both
 SEEDS = [42, 43, 44, 45, 46]
 MODES = ["direct"]
 
-MODEL_DIR = ROOT / "results" / "models"
-METRIC_DIR = ROOT / "results" / "metrics"
+MODEL_DIR = RESULTS / "models"
+METRIC_DIR = RESULTS / "metrics"
 
 
 def set_seed(s):

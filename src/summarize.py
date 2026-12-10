@@ -3,9 +3,9 @@ import json
 import numpy as np
 import pandas as pd
 
-from .config import ROOT
+from .config import RESULTS, ROOT
 
-METRIC_DIR = ROOT / "results" / "metrics"
+METRIC_DIR = RESULTS / "metrics"
 SCEN = ["semua_data", "polusi_tinggi"]
 METRICS = ["MAE", "RMSE", "R2"]
 

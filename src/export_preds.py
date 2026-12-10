@@ -4,7 +4,7 @@ import sys
 import numpy as np
 from tensorflow import keras
 
-from .config import ROOT
+from .config import RESULTS, ROOT
 from .data import prepare_data, inverse_target
 
 TAG = sys.argv[1] if len(sys.argv) > 1 else "w8"
@@ -23,14 +23,14 @@ def main():
         ps = []
         for s in SEEDS:
             m = keras.models.load_model(
-                ROOT / "results" / "models" / f"{cell}_{TAG}_seed{s}.keras")
+                RESULTS / "models" / f"{cell}_{TAG}_seed{s}.keras")
             p = m.predict(data["X_test"], batch_size=1024, verbose=0).ravel()
             ps.append(inverse_target(p, data))
         out[cell] = np.mean(ps, axis=0)       # rata-rata 5 seed
 
-    out.round(2).to_csv(ROOT / "results" / f"predictions_{TAG}.csv", index=False)
+    out.round(2).to_csv(RESULTS / f"predictions_{TAG}.csv", index=False)
     json.dump({"threshold": data["threshold"]},
-              open(ROOT / "results" / f"predictions_{TAG}.json", "w"))
+              open(RESULTS / f"predictions_{TAG}.json", "w"))
     print("Selesai:", out.shape)
 
 

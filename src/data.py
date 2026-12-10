@@ -4,11 +4,14 @@ import pandas as pd
 from numpy.lib.stride_tricks import sliding_window_view
 from sklearn.preprocessing import StandardScaler
 
-from .config import (RAW_DIR, NUM_FEATURES, TARGET, LOOKBACK, HORIZON,
+from .config import (RAW_DIR, DATASET, NUM_FEATURES, TARGET, LOOKBACK, HORIZON,
                      TRAIN_RATIO, VAL_RATIO, HIGH_POLLUTION_PCT)
 
 
 def load_raw():
+    if DATASET == "unijoyo":
+        df = pd.read_csv(RAW_DIR / "unijoyo_hourly.csv", parse_dates=["datetime"])
+        return df.sort_values(["station", "datetime"]).reset_index(drop=True)
     files = sorted(glob.glob(str(RAW_DIR / "**" / "PRSA_Data_*.csv"), recursive=True))
     assert len(files) == 12, f"Harusnya 12 file, ketemu {len(files)}"
     df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
@@ -28,7 +31,8 @@ def fill_missing(df):
 
 def encode(df):
     wd = pd.get_dummies(df["wd"], prefix="wd", dtype=np.float32)
-    st = pd.get_dummies(df["station"], prefix="st", dtype=np.float32)
+    st = (pd.get_dummies(df["station"], prefix="st", dtype=np.float32)
+          if df["station"].nunique() > 1 else pd.DataFrame(index=df.index))
     df = pd.concat([df, wd, st], axis=1)
     return df, list(wd.columns), list(st.columns)
 

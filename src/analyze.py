@@ -4,12 +4,12 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from tensorflow import keras
 
-from .config import ROOT
+from .config import RESULTS, ROOT
 from .data import prepare_data, inverse_target
 
-MODEL_DIR = ROOT / "results" / "models"
-METRIC_DIR = ROOT / "results" / "metrics"
-FIG_DIR = ROOT / "results" / "figures"
+MODEL_DIR = RESULTS / "models"
+METRIC_DIR = RESULTS / "metrics"
+FIG_DIR = RESULTS / "figures"
 SEEDS = [42, 43, 44, 45, 46]
 
 TAG = sys.argv[1] if len(sys.argv) > 1 else "direct"
@@ -61,11 +61,15 @@ def main():
         print(f"  {k:5s}: {b.mean():7.2f}{sd}")
 
     # 2. RMSE per rentang konsentrasi aktual
-    edges = [0, 35, 75, 115, thr, 300, np.inf]
-    labels = ["0-35", "35-75", "75-115", f"115-{thr:.0f}", f"{thr:.0f}-300", ">300"]
+    cands = [0, 35, 75, 115, 300]
+    edges = sorted([c for c in cands if abs(c - thr) > 10] + [thr]) + [np.inf]
+    labels = [f"{lo:.0f}-{hi:.0f}" if np.isfinite(hi) else f">{lo:.0f}"
+              for lo, hi in zip(edges[:-1], edges[1:])]
     rows = []
     for lo, hi, lb in zip(edges[:-1], edges[1:], labels):
         m = (y > lo) & (y <= hi)
+        if m.sum() == 0:
+            continue
         row = {"Rentang": lb, "n": int(m.sum())}
         for k, v in preds.items():
             row[k] = round(np.mean([rmse(p[m], y[m]) for p in v]), 2)
